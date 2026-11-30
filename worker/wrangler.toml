@@ -5,7 +5,7 @@ compatibility_date = "2025-10-01"
 workers_dev = true
 
 [vars]
-ALLOWED_ORIGINS = "https://firstteacher.co.kr,https://www.firstteacher.co.kr,https://leeyejunzero.github.io"
+ALLOWED_ORIGINS = "https://firstteacher.co.kr,https://www.firstteacher.co.kr,https://leeyejunzero.github.io,https://muantutor.kr,https://www.muantutor.kr"
 
 [[d1_databases]]
 binding = "DB"
