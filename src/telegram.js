@@ -40,6 +40,7 @@ export function createTelegramBot({ token, password, apiBase = 'https://api.tele
 
   const admins = () => getSetting('tg_admins', []);
   const notify = () => ({ ...DEFAULT_NOTIFY, ...getSetting('tg_notify', {}) });
+  const pairTries = new Map(); // chatId → { n, reset }: /pair 시도 횟수
 
   async function call(method, body = {}, signal) {
     const res = await fetch(`${base}/${method}`, {
@@ -154,6 +155,10 @@ export function createTelegramBot({ token, password, apiBase = 'https://api.tele
     const arg = text.slice(cmdRaw.length).trim();
 
     if (cmd === 'pair') {
+      // 비밀번호 무차별 대입 방지: 채팅당 1시간 5회
+      const now = Date.now(), t = pairTries.get(chatId);
+      if (!t || t.reset < now) pairTries.set(chatId, { n: 1, reset: now + 3600_000 });
+      else if (++t.n > 5) return send(chatId, '⏳ 시도가 너무 많습니다. 1시간 뒤 다시 시도해 주세요.');
       if (!password || arg !== password) return send(chatId, '❌ 비밀번호가 올바르지 않습니다.');
       const list = admins();
       if (!list.includes(chatId)) setSetting('tg_admins', [...list, chatId]);

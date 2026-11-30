@@ -269,6 +269,8 @@ async function handleMessage(env, msg) {
   const admins = await getSetting(db, 'tg_admins', []);
 
   if (cmd === 'pair') {
+    // 비밀번호 무차별 대입 방지: 채팅당 1시간 5회
+    if (limited('pair', chatId, 5, 3600_000)) return send(chatId, '⏳ 시도가 너무 많습니다. 1시간 뒤 다시 시도해 주세요.');
     if (!env.ADMIN_PASSWORD || !(await safeEqual(arg, env.ADMIN_PASSWORD))) return send(chatId, '❌ 비밀번호가 올바르지 않습니다.');
     if (!admins.includes(chatId)) await setSetting(db, 'tg_admins', [...admins, chatId]);
     return send(chatId, '✅ 관리자로 등록되었습니다. 이제 상담·클릭 알림을 받습니다.\n\n' + help());

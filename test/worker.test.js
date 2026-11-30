@@ -85,6 +85,10 @@ test('W-03 텔레그램: 웹훅 secret 검증, /pair, 미등록 거부', async (
   assert.match(lastTo(777), /올바르지 않습니다/);
   await msg(777, '/pair pw-123456789');
   assert.match(lastTo(777), /관리자로 등록/);
+  // 6번째 시도부터는 비밀번호가 맞아도 막힘
+  for (let i = 0; i < 5; i++) await msg(555, '/pair nope');
+  await msg(555, '/pair pw-123456789');
+  assert.match(lastTo(555), /너무 많습니다/);
 });
 
 test('W-04 상담 신청 → 즉시 알림 + 버튼 → 상태 변경', async () => {
