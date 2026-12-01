@@ -405,11 +405,18 @@ test('R-18 겨울방학 특강: 카드는 과정별 페이지로, 모두 8주, �
     assert.ok(home.includes(`href="winter/${p.slug}/"`), p.slug);
     const page = renderWinterProgram(site, p, {});
     const c = WINTER_CURRICULUM[p.slug];
-    const weeks = (c.tracks || [{ weeks: c.weeks }]).flatMap((t) => t.weeks);
-    assert.equal((page.match(/class="cw-week"/g) || []).length, weeks.length);
-    assert.equal(new Set(weeks.map((w) => w[1])).size, weeks.length, `${p.slug}: 같은 주제 반복`);
-    for (const t of c.tracks || [{ weeks: c.weeks }]) assert.equal(t.weeks.length, 8, `${p.slug} ${t.name || ''}: 8주`);
+    // 트랙: 과목 → 학년(subjects) · 학년(tracks) · 단일(weeks) 세 가지 모양
+    const tracks = c.subjects ? c.subjects.flatMap((s) => s.tracks) : c.tracks || [{ weeks: c.weeks }];
+    assert.equal((page.match(/class="cw-week"/g) || []).length, tracks.reduce((n, t) => n + t.weeks.length, 0));
+    for (const t of tracks) {
+      assert.equal(t.weeks.length, 8, `${p.slug} ${t.name || ''}: 8주`);
+      assert.equal(new Set(t.weeks.map((w) => w[1])).size, 8, `${p.slug} ${t.name || ''}: 같은 주제 반복`);
+    }
     if (c.tracks) assert.equal((page.match(/<input type="radio" name="lv"/g) || []).length, c.tracks.length, `${p.slug}: 학년 고르기 버튼`);
+    if (c.subjects) {
+      assert.equal((page.match(/<input type="radio" name="lv"/g) || []).length, c.subjects.length, `${p.slug}: 과목 고르기 버튼`);
+      assert.equal((page.match(/<input type="radio" name="lv-\d+-g"/g) || []).length, tracks.length, `${p.slug}: 학년 고르기 버튼`);
+    }
     assert.ok(page.includes('href="../../#apply"'));
   }
   // 커리큘럼이 없는 과정(어드민에서 추가)은 신청 팝업으로

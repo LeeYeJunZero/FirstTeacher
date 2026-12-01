@@ -748,14 +748,18 @@ export function renderWinterProgram(site, p, opts = {}) {
       ${(() => {
         // 학년 트랙(h3) 아래에선 단원이 h4, 트랙이 없으면 h2 바로 아래라 h3
         const list = (t, h = 'h3') => `<ol class="curriculum">${t.weeks.map(([w, title, d]) => `<li class="card"><span class="cw-week">${esc(w)}</span><div><${h}>${esc(title)}</${h}><p>${esc(d)}</p></div></li>`).join('')}</ol>`;
-        if (!c.tracks) return list(c);
-        // 학년 고르기: 라디오 + CSS (스크립트 없이 동작, 고른 학년 커리큘럼만 보임)
-        return `<div class="lv" data-no-track>
-        <p class="lv-label">${esc(c.pickLabel || '학년을 고르세요')}</p>
-        ${c.tracks.map((t, i) => `<input type="radio" name="lv" id="lv-${i}"${i || c.noDefault ? '' : ' checked'}><label for="lv-${i}">${esc(t.tab)}</label>`).join('')}
-        ${c.noDefault ? `<p class="lv-hint">위에서 고르면 주차별 커리큘럼이 나타납니다.</p>` : ''}
-        ${c.tracks.map((t) => `<div class="lv-panel"><h3 class="cw-track">${esc(t.name)} · ${t.weeks.length}주</h3>${list(t, 'h4')}</div>`).join('')}
+        if (!c.tracks && !c.subjects) return list(c);
+        // 고르기: 라디오 + CSS (스크립트 없이 동작, 고른 것만 보임). noDefault 면 처음엔 아무것도 펼치지 않음
+        const picker = (id, label, hint, items, panel) => `<div class="lv" data-no-track>
+        <p class="lv-label">${esc(label)}</p>
+        ${items.map((t, i) => `<input type="radio" name="${id}" id="${id}-${i}"${i || c.noDefault ? '' : ' checked'}><label for="${id}-${i}">${esc(t.tab)}</label>`).join('')}
+        ${c.noDefault ? `<p class="lv-hint">${esc(hint)}</p>` : ''}
+        ${items.map((t, i) => `<div class="lv-panel">${panel(t, i)}</div>`).join('')}
       </div>`;
+        const track = (t) => `<h3 class="cw-track">${esc(t.name)} · ${t.weeks.length}주</h3>${list(t, 'h4')}`;
+        // 과목 → 올라갈 학년 두 단계
+        if (c.subjects) return picker('lv', '과목을 고르세요', '과목을 고르면 학년을 선택할 수 있습니다.', c.subjects, (s, i) => picker(`lv-${i}-g`, `${s.tab} · 올라갈 학년을 고르세요`, '학년을 고르면 주차별 커리큘럼이 나타납니다.', s.tracks, track));
+        return picker('lv', '학년을 고르세요', '위에서 고르면 주차별 커리큘럼이 나타납니다.', c.tracks, track);
       })()}
       <div class="trial-cta detail-cta"><a class="btn btn-primary btn-lg" href="${apply}">무료 학습 30분으로 시작하기</a></div>
     </section>
