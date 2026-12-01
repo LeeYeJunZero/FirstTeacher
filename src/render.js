@@ -247,7 +247,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
   ${winter.length ? `<section id="winter" class="section winter">
     <div class="wrap">
       <p class="winter-kicker">❄ WINTER SCHOOL</p>
-      <h2 class="section-title">겨울방학 · 특강 윈터스쿨 대비 1:1 맞춤 수업</h2>
+      <h2 class="section-title">겨울방학 특강 · 윈터스쿨 대비 1:1 맞춤 수업</h2>
       <p class="section-sub">방학은 다음 학기 성적이 갈리는 시간입니다. 학년과 목표에 맞춰 선행·복습·수능 대비를 1:1로 설계합니다.</p>
       <ul class="grid winter-grid">
         ${winter.map((w) => `<li><a class="card winter-card" ${WINTER_CURRICULUM[w.slug] ? `href="winter/${esc(w.slug)}/"` : 'href="#apply" data-lead-open'}><span class="winter-icon" aria-hidden="true">${esc(w.icon)}</span><span class="winter-target">${esc(w.target)}</span><h3>${esc(w.title)}</h3><p>${esc(w.desc)}</p></a></li>`).join('')}
@@ -725,7 +725,7 @@ export function renderWinterProgram(site, p, opts = {}) {
   const all = (site.winterPrograms ?? DEFAULT_SITE.data.winterPrograms).filter((x) => x.slug !== p.slug && WINTER_CURRICULUM[x.slug]);
   const apply = `${root}#apply`;
   return schoolPage(site, {
-    title: `${p.title} 겨울방학 · 특강 윈터스쿨 대비 1:1 맞춤 수업 커리큘럼 | ${site.name}`,
+    title: `${p.title} 겨울방학 특강 · 윈터스쿨 대비 1:1 맞춤 수업 커리큘럼 | ${site.name}`,
     desc: `${p.target} ${p.title} 겨울방학 특강. ${c.summary}`.slice(0, 160),
     path: `winter/${p.slug}/`, root, active: 'winter',
     crumbs: [['홈', root], ['겨울방학 특강', `${root}#winter`], [p.title]],
