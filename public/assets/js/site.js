@@ -380,7 +380,7 @@
         for (const card of sec.querySelectorAll('.school-card')) {
           const name = card.dataset.name;
           const ok = (kind === 'all' || card.dataset.kind === kind) && (!q || name.toLowerCase().includes(q) || card.dataset.short.toLowerCase().includes(q));
-          card.hidden = !ok;
+          card.parentElement.hidden = !ok; // 카드를 감싼 li 를 숨겨야 빈 칸이 남지 않음
           if (ok) {
             card.style.setProperty('--d', `${Math.min(n, 8) * 24}ms`); // 필터 후 카드가 빠르게 차례로 등장
             n++;
@@ -416,7 +416,8 @@
         const b = document.createElement('b'); b.className = 'school-name'; paintName(b, name, q);
         const s = document.createElement('span'); s.textContent = `${index.c[c][1]} · ${k === 3 ? '기타 학교' : KIND_LABEL[k]}`;
         a.append(b, s);
-        resultsGrid.appendChild(a);
+        const li = document.createElement('li'); li.append(a);
+        resultsGrid.appendChild(li);
       });
       defaultBox.hidden = true;
       resultsArea.hidden = !rows.length;
@@ -815,10 +816,11 @@
         }
       }, { threshold: isSchoolPage ? 0.01 : 0.12, rootMargin: isSchoolPage ? '0px 0px 14% 0px' : '0px 0px -6% 0px' });
       document.querySelectorAll('main .section-title, main .section-sub, main .trial-badge, main .trial-ring, main .trial-cta, main .card:not(.apply-form), main .steps, main .school-section-head').forEach((el) => {
-        const idx = [...el.parentElement.children].indexOf(el);
+        const item = el.parentElement.tagName === 'LI' ? el.parentElement : el; // 목록 카드는 li 순서 기준
+        const idx = [...item.parentElement.children].indexOf(item);
         el.style.setProperty('--d', `${Math.min(idx, 5) * 90}ms`);
         if (el.matches('.school-card')) el.style.setProperty('--d', `${(idx % 4) * 35}ms`);
-        if (el.matches('.grid > .card')) el.style.setProperty('--x', idx % 2 ? '60px' : '-60px');
+        if (el.matches('.grid > .card, .grid > li > .card')) el.style.setProperty('--x', idx % 2 ? '60px' : '-60px');
         el.classList.add('reveal');
         reveal.observe(el);
       });

@@ -98,7 +98,7 @@ for (const s of SUBJECTS) {
   fs.mkdirSync(path.join(out, s), { recursive: true });
   fs.writeFileSync(path.join(out, s, 'index.html'), renderRedirect(`../#subject-${s}`));
 }
-fs.writeFileSync(path.join(out, '404.html'), '<!doctype html><meta charset="utf-8"><title>404</title><p style="font-family:sans-serif;padding:40px">페이지를 찾을 수 없습니다.</p>');
+fs.writeFileSync(path.join(out, '404.html'), '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>페이지를 찾을 수 없습니다</title></head><body style="font-family:sans-serif;padding:40px"><h1>404</h1><p>페이지를 찾을 수 없습니다. <a href="/">홈으로 가기</a></p></body></html>');
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 // 커스텀 도메인 (GitHub Pages Settings → Custom domain 과 같은 값)
 if (domain) fs.writeFileSync(path.join(out, 'CNAME'), `${domain}\n`);

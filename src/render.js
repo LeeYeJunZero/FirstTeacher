@@ -11,6 +11,9 @@ const FONT = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncact
 
 // <script type="application/ld+json"> 안에서 </script> 탈출 방지
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
+// 제목용 지역명: 부산 강서·서울 강서처럼 시·군·구 이름이 겹쳐 시·도를 앞에 붙임
+const placeLabel = (region, city) => (city.label.startsWith(region.short) ? city.label : `${region.short} ${city.label}`);
+const favicon = (site, color) => `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${color || '#6750a4'}"/><text x="32" y="44" font-size="34" font-family="Arial" font-weight="700" fill="#fff" text-anchor="middle">${esc(site.heroSymbol || 'F')}</text></svg>`)}">`;
 
 // 검색엔진 구조화 데이터: 교육기관 + 수업 과정 카탈로그 + FAQ
 function structuredData(site, url) {
@@ -79,7 +82,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
 ${structuredData(site, canonical)}` : ''}
 <meta name="theme-color" content="${esc(color || '#6750a4')}">
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${color || '#6750a4'}"/><text x="32" y="44" font-size="34" font-family="Arial" font-weight="700" fill="#fff" text-anchor="middle">${esc(site.heroSymbol || 'F')}</text></svg>`)}">
+${favicon(site, color)}
 ${FONT}
 <link rel="stylesheet" href="${A}/css/base.css${opts.assetV ? `?v=${opts.assetV}` : ''}">
 <link rel="stylesheet" href="${A}/css/material.css${opts.assetV ? `?v=${opts.assetV}` : ''}">
@@ -111,12 +114,12 @@ const ICON_TEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="curren
 function floatCta(site) {
   const kakao = site.kakao && /^https?:///.test(site.kakao) ? site.kakao : '';
   const phone = site.phone && !/^010-0000-0000$/.test(site.phone) ? site.phone : '';
-  return `<div class="float-cta" id="floatCta">
+  return `<aside class="float-cta" id="floatCta" aria-label="빠른 상담">
   <div class="float-row">
     ${kakao ? `<a class="fc-btn fc-kakao" href="${esc(kakao)}" target="_blank" rel="noopener" aria-label="카톡 상담">${ICON_KAKAO}<span>카톡 상담</span></a>` : ''}
     ${phone ? `<a class="fc-btn fc-tel" href="tel:${tel(phone)}" aria-label="전화 상담 ${esc(phone)}">${ICON_TEL}<span>${esc(phone)}</span></a>` : ''}
   </div>
-</div>`;
+</aside>`;
 }
 
 const leadOptions = (name, values) => values.map((v) => `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
@@ -244,11 +247,11 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
   ${winter.length ? `<section id="winter" class="section winter">
     <div class="wrap">
       <p class="winter-kicker">❄ WINTER SCHOOL</p>
-      <h2 class="section-title">겨울방학 특강 · 1:1 윈터스쿨</h2>
+      <h2 class="section-title">겨울방학 · 특강 윈터스쿨 대비 1:1 맞춤 수업</h2>
       <p class="section-sub">방학은 다음 학기 성적이 갈리는 시간입니다. 학년과 목표에 맞춰 선행·복습·수능 대비를 1:1로 설계합니다.</p>
-      <div class="grid winter-grid">
-        ${winter.map((w) => `<a class="card winter-card" ${WINTER_CURRICULUM[w.slug] ? `href="winter/${esc(w.slug)}/"` : 'href="#apply" data-lead-open'}><span class="winter-icon" aria-hidden="true">${esc(w.icon)}</span><span class="winter-target">${esc(w.target)}</span><h3>${esc(w.title)}</h3><p>${esc(w.desc)}</p></a>`).join('')}
-      </div>
+      <ul class="grid winter-grid">
+        ${winter.map((w) => `<li><a class="card winter-card" ${WINTER_CURRICULUM[w.slug] ? `href="winter/${esc(w.slug)}/"` : 'href="#apply" data-lead-open'}><span class="winter-icon" aria-hidden="true">${esc(w.icon)}</span><span class="winter-target">${esc(w.target)}</span><h3>${esc(w.title)}</h3><p>${esc(w.desc)}</p></a></li>`).join('')}
+      </ul>
       ${winterKw?.length ? `<ul class="winter-keys" aria-label="겨울방학 특강 키워드">${winterKw.map((k) => `<li>#${esc(k)}</li>`).join('')}</ul>` : ''}
       <div class="band-cta"><a class="btn btn-primary btn-lg" href="#apply" data-lead-open>겨울방학 특강 무료 학습 30분 신청</a></div>
     </div>
@@ -355,7 +358,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
           <div class="grid grid-3">
             ${list.map((x) => `<article class="card course">
               <span class="chip">${esc(x.target)}</span>
-              <h3>${esc(x.name)}</h3>
+              <h4>${esc(x.name)}</h4>
               <p>${esc(x.desc)}</p>
               <div class="price">${esc(x.price)}</div>
               <a class="btn btn-outline" href="#apply" data-course="${esc(s.name)} · ${esc(x.name)}">이 과정 상담하기</a>
@@ -521,13 +524,18 @@ function schoolPage(site, { title, desc, path: pagePath, root, crumbs, h1, lead,
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow">
 ${url ? `<link rel="canonical" href="${esc(url)}">
-<meta property="og:url" content="${esc(url)}">` : ''}
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(opts.canonical)}assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+${ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([t, href], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: href ? new URL(encodeURI(href), url).href : url })) })}` : ''}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta name="theme-color" content="${esc(site.color || '#6750a4')}">
+${favicon(site, site.color)}
 ${FONT}
 <link rel="stylesheet" href="${A}/css/base.css${opts.assetV ? `?v=${opts.assetV}` : ''}">
 <link rel="stylesheet" href="${A}/css/material.css${opts.assetV ? `?v=${opts.assetV}` : ''}">
@@ -583,7 +591,7 @@ const finderHtml = (placeholder, attrs, kinds) => `<div class="school-finder"${a
 
 const remoteResults = `<div class="school-results-area" hidden>
       <p class="school-result-note"></p>
-      <div class="school-grid" data-finder-results></div>
+      <ul class="school-grid" data-finder-results></ul>
     </div>`;
 
 export function renderSchoolsIndex(site, regions, total, opts = {}) {
@@ -598,7 +606,7 @@ export function renderSchoolsIndex(site, regions, total, opts = {}) {
     ${remoteResults}
     <div data-finder-default>
       <div class="school-section-head"><h2>지역별 학교</h2></div>
-      <div class="school-grid">${regions.map((r) => `<a class="card school-card" href="${esc(r.slug)}/"><b class="school-name">${esc(r.short)} 학교별 과외</b><span>${count(r.count)}곳 · ${r.cities.length}개 지역</span></a>`).join('')}</div>
+      <ul class="school-grid">${regions.map((r) => `<li><a class="card school-card" href="${esc(r.slug)}/"><b class="school-name">${esc(r.short)} 학교별 과외</b><span>${count(r.count)}곳 · ${r.cities.length}개 지역</span></a></li>`).join('')}</ul>
     </div>`
   }, opts);
 }
@@ -615,7 +623,7 @@ export function renderSchoolRegion(site, region, opts = {}) {
     ${remoteResults}
     <div data-finder-default>
       <div class="school-section-head"><h2>${esc(region.short)} 지역별 학교</h2></div>
-      <div class="school-grid">${region.cities.map((c) => `<a class="card school-card" href="${esc(encodeURI(c.path))}/"><b class="school-name">${esc(c.label)} 학교별 과외</b><span>${count(c.schools.length)}곳</span></a>`).join('')}</div>
+      <ul class="school-grid">${region.cities.map((c) => `<li><a class="card school-card" href="${esc(encodeURI(c.path))}/"><b class="school-name">${esc(c.label)} 학교별 과외</b><span>${count(c.schools.length)}곳</span></a></li>`).join('')}</ul>
     </div>`
   }, opts);
 }
@@ -625,7 +633,7 @@ export function renderSchoolCity(site, region, city, opts = {}) {
   const n = city.schools.length;
   const groups = SCHOOL_KINDS.map(([k, t]) => [k, t, city.schools.filter((x) => schoolKindKey(x[1]) === k)]).filter(([, , xs]) => xs.length);
   return schoolPage(site, {
-    title: `${city.label} 학교별 1:1 과외 · 초·중·고 내신 대비 | ${site.name}`,
+    title: `${placeLabel(region, city)} 학교별 1:1 과외 · 초·중·고 내신 대비 | ${site.name}`,
     desc: `${region.name} ${city.label} 학교 ${count(n)}곳 학생을 위한 국어·영어·수학 1:1 맞춤 과외. 내신·모의고사 대비, 무료 학습 30분.`,
     path: `schools/${region.slug}/${city.path}/`, root,
     crumbs: [['홈', root], ['학교별 과외', '../../'], [region.short, '../'], [city.label]],
@@ -634,10 +642,10 @@ export function renderSchoolCity(site, region, city, opts = {}) {
     body: `    ${finderHtml('학교 이름으로 검색', '', groups.map(([k, t]) => [k, t]))}
 ${groups.map(([k, t, xs]) => `    <section class="school-section" data-section="${esc(k)}">
       <div class="school-section-head"><h2>${esc(city.label)} ${esc(t)} 과외</h2><span class="count-badge">${count(xs.length)}곳</span></div>
-      <div class="school-grid">${xs.map((x) => {
+      <ul class="school-grid">${xs.map((x) => {
         const short = shortSchool(x[0]);
-        return `<a class="card school-card" href="${esc(encodeURIComponent(x[4]))}/" data-name="${esc(x[0])}" data-short="${esc(short)}" data-kind="${esc(k)}"><b class="school-name">${esc(x[0])}</b><span>${esc(city.label)} ${esc(short)} 국어·영어·수학 과외</span></a>`;
-      }).join('')}</div>
+        return `<li><a class="card school-card" href="${esc(encodeURIComponent(x[4]))}/" data-name="${esc(x[0])}" data-short="${esc(short)}" data-kind="${esc(k)}"><b class="school-name">${esc(x[0])}</b><span>${esc(city.label)} ${esc(short)} 국어·영어·수학 과외</span></a></li>`;
+      }).join('')}</ul>
     </section>`).join('\n')}`
   }, opts);
 }
@@ -674,7 +682,8 @@ export function renderSchoolDetail(site, region, city, row, opts = {}) {
     ['오답 관리와 리포트', '틀린 이유를 기록해 반복 실수를 줄이고, 매월 학습 현황을 공유합니다.']
   ];
   return schoolPage(site, {
-    title: `${s.name} 과외 | 국어·영어·수학 1:1 맞춤 내신 대비 | ${site.name}`,
+    // 같은 이름 학교가 지역마다 있어 제목에 지역을 넣어 구분
+    title: `${s.name} 과외 | ${placeLabel(region, city)} 국어·영어·수학 1:1 내신 대비 | ${site.name}`,
     desc: `${s.region} ${city.label} ${s.name} 학생을 위한 국어·영어·수학·사회·과학·한국사 1:1 맞춤 과외. 학교 특징과 과목별 공부법, 내신 대비 순서를 안내합니다.`,
     path: `schools/${region.slug}/${city.path}/${s.code}/`, root,
     crumbs: [['홈', root], ['학교별 과외', '../../../'], [region.short, '../../'], [city.label, '../'], [s.name]],
@@ -704,7 +713,7 @@ export function renderSchoolDetail(site, region, city, row, opts = {}) {
     </section>
     ${nearby.length ? `<section class="detail-section">
       <h2 class="section-title left">${esc(city.label)} 다른 ${esc(s.kind)}</h2>
-      <div class="school-grid">${nearby.map((x) => `<a class="card school-card" href="../${esc(encodeURIComponent(x[4]))}/"><b class="school-name">${esc(x[0])}</b><span>${esc(city.label)} ${esc(shortSchool(x[0]))} 과외</span></a>`).join('')}</div>
+      <ul class="school-grid">${nearby.map((x) => `<li><a class="card school-card" href="../${esc(encodeURIComponent(x[4]))}/"><b class="school-name">${esc(x[0])}</b><span>${esc(city.label)} ${esc(shortSchool(x[0]))} 과외</span></a></li>`).join('')}</ul>
     </section>` : ''}`
   }, opts);
 }
@@ -716,7 +725,7 @@ export function renderWinterProgram(site, p, opts = {}) {
   const all = (site.winterPrograms ?? DEFAULT_SITE.data.winterPrograms).filter((x) => x.slug !== p.slug && WINTER_CURRICULUM[x.slug]);
   const apply = `${root}#apply`;
   return schoolPage(site, {
-    title: `${p.title} 겨울방학 특강 · 1:1 윈터스쿨 커리큘럼 | ${site.name}`,
+    title: `${p.title} 겨울방학 · 특강 윈터스쿨 대비 1:1 맞춤 수업 커리큘럼 | ${site.name}`,
     desc: `${p.target} ${p.title} 겨울방학 특강. ${c.summary}`.slice(0, 160),
     path: `winter/${p.slug}/`, root, active: 'winter',
     crumbs: [['홈', root], ['겨울방학 특강', `${root}#winter`], [p.title]],
@@ -726,27 +735,33 @@ export function renderWinterProgram(site, p, opts = {}) {
     source: `주차는 주 2회, 회당 90분 기준입니다. 무료 학습 30분 진단 결과와 학생의 방학 일정에 맞춰 1:1로 조정합니다. 방문 또는 화상 수업.`,
     body: `    <section class="detail-section">
       <div class="grid grid-2">
-        <div class="card note-card"><h3>이런 학생에게 맞아요</h3><ul class="winter-list">${c.who.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-        <div class="card note-card"><h3>방학 동안 이것을 끝냅니다</h3><ul class="winter-list goal">${c.goals.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div class="card note-card"><h2>이런 학생에게 맞아요</h2><ul class="winter-list">${c.who.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        <div class="card note-card"><h2>방학 동안 이것을 끝냅니다</h2><ul class="winter-list goal">${c.goals.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
       </div>
     </section>
+    ${c.steps ? `<section class="detail-section">
+      <h2 class="section-title left">진행 순서</h2>
+      <ol class="plan">${c.steps.map((x, i) => `<li class="card plan-step"><span class="plan-no">${i + 1}</span><span class="plan-when">${esc(x.when)}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></li>`).join('')}</ol>
+    </section>` : ''}
     <section class="detail-section">
       <h2 class="section-title left">주차별 커리큘럼 (8주)</h2>
       ${(() => {
-        const list = (t) => `<ol class="curriculum">${t.weeks.map(([w, title, d]) => `<li class="card"><span class="cw-week">${esc(w)}</span><div><h3>${esc(title)}</h3><p>${esc(d)}</p></div></li>`).join('')}</ol>`;
+        // 학년 트랙(h3) 아래에선 단원이 h4, 트랙이 없으면 h2 바로 아래라 h3
+        const list = (t, h = 'h3') => `<ol class="curriculum">${t.weeks.map(([w, title, d]) => `<li class="card"><span class="cw-week">${esc(w)}</span><div><${h}>${esc(title)}</${h}><p>${esc(d)}</p></div></li>`).join('')}</ol>`;
         if (!c.tracks) return list(c);
         // 학년 고르기: 라디오 + CSS (스크립트 없이 동작, 고른 학년 커리큘럼만 보임)
         return `<div class="lv" data-no-track>
-        <p class="lv-label">학년을 고르세요</p>
-        ${c.tracks.map((t, i) => `<input type="radio" name="lv" id="lv-${i}"${i ? '' : ' checked'}><label for="lv-${i}">${esc(t.tab)}</label>`).join('')}
-        ${c.tracks.map((t) => `<div class="lv-panel"><h3 class="cw-track">${esc(t.name)} · ${t.weeks.length}주</h3>${list(t)}</div>`).join('')}
+        <p class="lv-label">${esc(c.pickLabel || '학년을 고르세요')}</p>
+        ${c.tracks.map((t, i) => `<input type="radio" name="lv" id="lv-${i}"${i || c.noDefault ? '' : ' checked'}><label for="lv-${i}">${esc(t.tab)}</label>`).join('')}
+        ${c.noDefault ? `<p class="lv-hint">위에서 고르면 주차별 커리큘럼이 나타납니다.</p>` : ''}
+        ${c.tracks.map((t) => `<div class="lv-panel"><h3 class="cw-track">${esc(t.name)} · ${t.weeks.length}주</h3>${list(t, 'h4')}</div>`).join('')}
       </div>`;
       })()}
       <div class="trial-cta detail-cta"><a class="btn btn-primary btn-lg" href="${apply}">무료 학습 30분으로 시작하기</a></div>
     </section>
     ${all.length ? `<section class="detail-section">
       <h2 class="section-title left">다른 겨울방학 특강</h2>
-      <div class="school-grid">${all.map((x) => `<a class="card school-card" href="../${esc(x.slug)}/"><b class="school-name">${esc(x.icon)} ${esc(x.title)}</b><span>${esc(x.target)}</span></a>`).join('')}</div>
+      <ul class="school-grid">${all.map((x) => `<li><a class="card school-card" href="../${esc(x.slug)}/"><b class="school-name">${esc(x.icon)} ${esc(x.title)}</b><span>${esc(x.target)}</span></a></li>`).join('')}</ul>
     </section>` : ''}`
   }, opts);
 }

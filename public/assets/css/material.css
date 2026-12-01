@@ -27,6 +27,8 @@
 .school-section-head h2 { margin: 0; font-size: 24px; font-weight: 800; }
 .count-badge { padding: 2px 10px; font-size: 13px; font-weight: 700; color: var(--on-primary-container); background: var(--primary-container); border-radius: 100px; }
 .school-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+ul.school-grid, ul.winter-grid { list-style: none; margin: 0; padding: 0; }
+.school-grid > li, .winter-grid > li { display: grid; }
 .theme-material .school-card.card { display: grid; align-content: start; gap: 4px; padding: 16px 18px; text-decoration: none; border-radius: 14px; box-shadow: none; border: 1px solid var(--outline-variant); }
 .theme-material .school-card.card:hover { border-color: var(--primary); box-shadow: var(--elev-2); }
 .school-name { position: relative; font-weight: 700; overflow-wrap: anywhere; }
@@ -68,7 +70,7 @@
 .fact-card span { font-size: 13px; opacity: .7; }
 .fact-card b { position: relative; font-size: 15px; }
 .theme-material .note-card.card { margin-top: 12px; padding: 20px 22px; box-shadow: none; background: var(--primary-container); border-radius: 14px; }
-.note-card h3 { font-size: 16px; margin-bottom: 6px; }
+.note-card h2, .note-card h3 { font-size: 16px; margin-bottom: 6px; }
 .note-card p { opacity: 1; }
 .major-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 0; }
 .major-list li { padding: 4px 11px; font-size: 13px; font-weight: 700; color: var(--on-primary-container); background: var(--surface); border-radius: 100px; }
@@ -180,7 +182,7 @@
 .theme-material .maint { border-radius: 28px; }
 
 /* ─── 퍼스트티쳐: 과목 섹션 ─── */
-:root { --s-math: #00897b; --s-english: #6750a4; --s-coding: #1565c0; }
+:root { --s-math: #00796b; /* 흰 배경 대비 4.5:1 이상 (WCAG AA) */ --s-english: #6750a4; --s-coding: #1565c0; }
 .subj-math { --s: var(--s-math); }
 .subj-english { --s: var(--s-english); }
 .subj-coding { --s: var(--s-coding); }
@@ -574,7 +576,7 @@ main { overflow-x: clip; }
 .curriculum { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .theme-material .curriculum .card { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: start; padding: 18px 22px; background: #fff; border: 1px solid #d7e5f6; border-left: 5px solid #9cc3ec; }
 .cw-week { display: grid; place-items: center; height: 40px; border-radius: 12px; font-weight: 800; color: #fff; background: var(--primary); }
-.curriculum h3 { margin: 2px 0 4px; font-size: 18px; }
+.curriculum h3, .curriculum h4 { margin: 2px 0 4px; font-size: 18px; }
 .curriculum p { margin: 0; opacity: .85; }
 .school-hero .lead .winter-target { margin-right: 6px; vertical-align: 2px; }
 @media (max-width: 560px) { .theme-material .curriculum .card { grid-template-columns: 52px 1fr; gap: 12px; padding: 16px; } }
@@ -589,5 +591,8 @@ main { overflow-x: clip; }
 .lv > input:focus-visible + label { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }
 .lv-panel { display: none; }
 .lv > input:nth-of-type(1):checked ~ .lv-panel:nth-of-type(1), .lv > input:nth-of-type(2):checked ~ .lv-panel:nth-of-type(2),
-.lv > input:nth-of-type(3):checked ~ .lv-panel:nth-of-type(3), .lv > input:nth-of-type(4):checked ~ .lv-panel:nth-of-type(4) { display: block; }
+.lv > input:nth-of-type(3):checked ~ .lv-panel:nth-of-type(3), .lv > input:nth-of-type(4):checked ~ .lv-panel:nth-of-type(4),
+.lv > input:nth-of-type(5):checked ~ .lv-panel:nth-of-type(5), .lv > input:nth-of-type(6):checked ~ .lv-panel:nth-of-type(6) { display: block; }
+.lv-hint { margin: 4px 0 0; padding: 18px; border: 1px dashed #c9dbf1; border-radius: 16px; text-align: center; opacity: .8; }
+.lv > input:checked ~ .lv-hint { display: none; }
 .lv-panel .cw-track { margin-top: 4px; }
