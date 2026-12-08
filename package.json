@@ -3,19 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "퍼스트티쳐 (수학·영어·코딩 과외) + 어드민 (Express + SQLite)",
+  "description": "퍼스트티쳐 (수학·영어·코딩 과외) 목업 정적 사이트",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "dev": "node --env-file-if-exists=.env --watch server.js",
     "build": "node scripts/build-static.js",
-    "build:db": "node --env-file-if-exists=.env scripts/build-static.js --from-db",
-    "test": "node --test test/*.test.js",
-    "tunnel": "node --env-file-if-exists=.env scripts/tunnel.js"
-  },
-  "dependencies": {
-    "express": "^5.3.0"
+    "test": "node --test test/*.test.js"
   }
 }

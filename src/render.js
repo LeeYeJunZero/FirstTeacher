@@ -90,8 +90,6 @@ ${color ? `<style>:root{--primary:${color}}</style>` : ''}
 </head>`;
 }
 
-const GRADES = ['초등학생', '중학생', '고등학생', '대학생·성인', '기타'];
-const LEAD_GRADES = ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3·재수생', '성인'];
 const LEAD_MODES = ['방문수업', '화상수업'];
 const SNOWMAN = `<svg class="snowman" viewBox="0 0 120 160" role="presentation" focusable="false">
   <ellipse cx="60" cy="152" rx="46" ry="6" fill="#dbe7f5"/>
@@ -122,68 +120,12 @@ function floatCta(site) {
 </aside>`;
 }
 
-const leadOptions = (name, values) => values.map((v) => `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
-
-// 첫 방문 팝업: 1단계 과목 선택 → 2단계 인적사항 → 완료
-function leadDialog(tiles) {
-  return `<dialog class="lead-modal" id="leadDialog" aria-labelledby="leadTitle">
-  <div class="lead-progress" aria-hidden="true"><i></i></div>
-  <button class="lead-close" type="button" data-lead-close aria-label="닫기">✕</button>
-  <div class="lead-step" data-step="1">
-    <h2 id="leadTitle">어떤 과목을 도와드릴까요?</h2>
-    <p class="lead-sub">과목을 고르시면 <b>무료 학습 30분</b> 신청으로 이어집니다.</p>
-    <div class="lead-grid">
-      ${tiles.map((t, i) => `<button class="lead-tile" type="button" style="--i:${i}" data-lead-pick="${esc(t.name)}"><b>${esc(t.icon)}</b><span>${esc(t.name)}</span></button>`).join('')}
-    </div>
-  </div>
-  <form class="lead-step" id="leadForm" data-step="2" hidden novalidate>
-    <button class="lead-back" type="button" data-lead-back>← 과목 다시 고르기</button>
-    <h2><span data-lead-picked></span> 1:1 맞춤 수업 무료 학습 30분</h2>
-    <div class="hp" aria-hidden="true"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <fieldset><legend>학년</legend><div class="opts">${leadOptions('grade', LEAD_GRADES)}</div></fieldset>
-    <fieldset><legend>수업 방식</legend><div class="opts">${leadOptions('mode', LEAD_MODES)}</div></fieldset>
-    <fieldset><legend>연락처</legend>
-      <div class="lead-fields">
-        <input name="name" maxlength="40" placeholder="이름 *" aria-label="이름" autocomplete="name">
-        <input name="phone" maxlength="20" inputmode="tel" placeholder="연락처 *" aria-label="연락처" autocomplete="tel">
-        <input class="wide" name="school" maxlength="60" placeholder="학교 *" aria-label="학교">
-        <div class="wide lead-addr">
-          <div class="addr-row">
-            <input name="address" readonly placeholder="도로명 주소 * (주소 검색으로 선택)" aria-label="도로명 주소">
-            <button class="btn btn-outline" type="button" data-addr-search>주소 검색</button>
-          </div>
-          <div class="addr-layer" hidden><div class="addr-embed"></div></div>
-          <input name="addressDetail" maxlength="80" placeholder="상세 주소 (동·호수)" aria-label="상세 주소" autocomplete="address-line2">
-        </div>
-        <textarea class="wide" name="message" rows="2" maxlength="700" placeholder="특이사항 * (원하시는 요일·시간, 아이 상황 등)" aria-label="특이사항"></textarea>
-      </div>
-    </fieldset>
-    <details class="lead-terms"><summary>개인정보 수집·이용 안내 보기</summary>
-      <p><b>수집 항목</b> 이름, 연락처, 학년, 학교, 주소, 희망 과목, 수업 방식, 특이사항<br>
-      <b>이용 목적</b> 상담 연락, 무료 학습 30분 일정 안내, 선생님 배정<br>
-      <b>보유 기간</b> 상담 종료 후 1년, 이후 파기<br>
-      동의를 거부할 수 있으나, 거부하시면 신청이 어렵습니다. 만 14세 미만 학생은 보호자가 작성해 주세요.</p>
-    </details>
-    <label class="agree"><input type="checkbox" name="agree"> [필수] 개인정보 수집·이용에 동의합니다.</label>
-    <p class="form-msg" role="alert" aria-live="polite"></p>
-    <button class="btn btn-primary btn-lg btn-block" type="submit">무료 학습 30분 신청하기</button>
-  </form>
-  <div class="lead-step lead-done" data-step="3" hidden>
-    <div class="lead-check" aria-hidden="true">✓</div>
-    <h2>신청이 접수되었습니다</h2>
-    <p class="lead-sub">24시간 이내에 연락드려 무료 학습 30분 일정을 안내해 드리겠습니다.</p>
-    <button class="btn btn-primary btn-lg btn-block" type="button" data-lead-close>확인</button>
-  </div>
-</dialog>`;
-}
+// 목업 안내 (모든 페이지 상단)
+const MOCK = '<div class="mock-banner" role="note">이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.</div>';
 
 // opts.assetBase: 정적 파일 경로 (서버: /assets, GitHub Pages: assets)
-// opts.apiBase  : 접속 기록 API 서버 (서버 모드는 같은 origin → '')
-// opts.track    : 브라우저에서 방문 비콘 전송 (서버 모드는 서버가 직접 기록하므로 false)
-// opts.static   : 정적 호스팅 (상담 폼 미리보기 모드)
 export function renderSite(site, opts = {}) {
   const A = opts.assetBase ?? '/assets';
-  const api = opts.apiBase ?? '';
   const subjects = (site.subjects || []).filter((s) => SUBJECTS.includes(s.key));
   const courses = site.courses || [];
   const tutors = site.tutors || [];
@@ -193,14 +135,14 @@ export function renderSite(site, opts = {}) {
   const worries = site.worries ?? DEFAULT_SITE.data.worries;
   const steps = site.steps ?? DEFAULT_SITE.data.steps;
   const exams = site.exams ?? DEFAULT_SITE.data.exams;
-  const leadTiles = site.leadSubjects ?? DEFAULT_SITE.data.leadSubjects;
   const winter = site.winterPrograms ?? DEFAULT_SITE.data.winterPrograms;
   const winterKw = site.winterKeywords ?? DEFAULT_SITE.data.winterKeywords;
   const winterPlan = site.winterPlan ?? DEFAULT_SITE.data.winterPlan;
   const subjName = (k) => subjects.find((s) => s.key === k)?.name || SUBJECT_NAME[k] || '';
 
   return `${head(site, `${site.name} | ${site.tagline}`, A, opts)}
-<body class="theme-material" data-site="${esc(site.key)}" data-api="${esc(api)}" data-track="${opts.track ? '1' : '0'}" data-static="${opts.static ? '1' : '0'}">
+<body class="theme-material" data-site="${esc(site.key)}">
+${MOCK}
 <div class="scroll-bar" aria-hidden="true"></div>
 ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.notice)}</div></div>` : ''}
 <header class="nav">
@@ -215,7 +157,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
       ${opts.schoolRegions?.length ? '<a href="schools/">학교별 과외</a>' : ''}
       <a href="#tutors">선생님</a>
       <a href="#faq">FAQ</a>
-      <a class="btn btn-primary" href="#apply" data-lead-open>무료 학습 30분</a>
+      <a class="btn btn-primary" href="#apply">무료 학습 30분</a>
     </nav>
   </div>
 </header>
@@ -233,7 +175,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
           <li>❄ 겨울방학 특강</li><li>무료 학습 30분</li><li>1:1 윈터스쿨</li><li>예비 초6 – 예비 고3</li>
         </ul>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="#apply" data-lead-open>무료 학습 30분 신청</a>
+          <a class="btn btn-primary btn-lg" href="#apply">무료 학습 30분 신청</a>
           <a class="btn btn-ghost btn-lg" href="${winter.length ? '#winter' : '#subjects'}">${winter.length ? '겨울방학 특강 보기' : '과목 둘러보기'}</a>
         </div>
       </div>
@@ -250,10 +192,10 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
       <h2 class="section-title">겨울방학 특강 · 윈터스쿨 대비 1:1 맞춤 수업</h2>
       <p class="section-sub">방학은 다음 학기 성적이 갈리는 시간입니다. 학년과 목표에 맞춰 선행·복습·수능 대비를 1:1로 설계합니다.</p>
       <ul class="grid winter-grid">
-        ${winter.map((w) => `<li><a class="card winter-card" ${WINTER_CURRICULUM[w.slug] ? `href="winter/${esc(w.slug)}/"` : 'href="#apply" data-lead-open'}><span class="winter-icon" aria-hidden="true">${esc(w.icon)}</span><span class="winter-target">${esc(w.target)}</span><h3>${esc(w.title)}</h3><p>${esc(w.desc)}</p></a></li>`).join('')}
+        ${winter.map((w) => `<li><a class="card winter-card" ${WINTER_CURRICULUM[w.slug] ? `href="winter/${esc(w.slug)}/"` : 'href="#apply"'}><span class="winter-icon" aria-hidden="true">${esc(w.icon)}</span><span class="winter-target">${esc(w.target)}</span><h3>${esc(w.title)}</h3><p>${esc(w.desc)}</p></a></li>`).join('')}
       </ul>
       ${winterKw?.length ? `<ul class="winter-keys" aria-label="겨울방학 특강 키워드">${winterKw.map((k) => `<li>#${esc(k)}</li>`).join('')}</ul>` : ''}
-      <div class="band-cta"><a class="btn btn-primary btn-lg" href="#apply" data-lead-open>겨울방학 특강 무료 학습 30분 신청</a></div>
+      <div class="band-cta"><a class="btn btn-primary btn-lg" href="#apply">겨울방학 특강 무료 학습 30분 신청</a></div>
     </div>
   </section>` : ''}
 
@@ -280,7 +222,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
       <ol class="plan">
         ${winterPlan.map((x, i) => `<li class="card plan-step"><span class="plan-no">${i + 1}</span><span class="plan-when">${esc(x.when)}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></li>`).join('')}
       </ol>
-      <div class="band-cta"><a class="btn btn-primary btn-lg" href="#apply" data-lead-open>우리 아이 겨울방학 계획 상담받기</a></div>
+      <div class="band-cta"><a class="btn btn-primary btn-lg" href="#apply">우리 아이 겨울방학 계획 상담받기</a></div>
     </div>
   </section>` : ''}
 
@@ -296,7 +238,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
       <ol class="steps">
         ${steps.map((x, i) => `<li class="card step"><span class="step-no">${i + 1}</span><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p></li>`).join('')}
       </ol>
-      <div class="trial-cta"><a class="btn btn-primary btn-lg" href="#apply" data-lead-open>무료 학습 30분 신청</a></div>
+      <div class="trial-cta"><a class="btn btn-primary btn-lg" href="#apply">무료 학습 30분 신청</a></div>
     </div>
   </section>` : ''}
 
@@ -361,7 +303,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
               <h4>${esc(x.name)}</h4>
               <p>${esc(x.desc)}</p>
               <div class="price">${esc(x.price)}</div>
-              <a class="btn btn-outline" href="#apply" data-course="${esc(s.name)} · ${esc(x.name)}">이 과정 상담하기</a>
+              <a class="btn btn-outline" href="#apply">이 과정 상담하기</a>
             </article>`).join('') || '<p class="empty-note">준비 중인 과정입니다.</p>'}
           </div>
         </div>`;
@@ -398,7 +340,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
     <div class="wrap apply">
       <div class="apply-info">
         <h2 class="section-title left">무료 학습 30분 신청</h2>
-        <p>남겨주신 연락처로 24시간 이내에 연락드립니다.</p>
+        <p>상담은 전화 또는 카카오톡으로 문의해 주세요.</p>
         <ul class="contact-list">
           ${site.phone ? `<li><b>전화</b><a href="tel:${tel(site.phone)}">${esc(site.phone)}</a></li>` : ''}
           ${site.email ? `<li><b>이메일</b><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></li>` : ''}
@@ -407,23 +349,10 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
           ${site.hours ? `<li><b>상담 시간</b><span>${esc(site.hours)}</span></li>` : ''}
         </ul>
       </div>
-      <form class="card apply-form" id="applyForm" novalidate>
-        <div class="hp" aria-hidden="true"><label>웹사이트<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <div class="field"><label for="f-name">이름 (학생 또는 학부모)</label><input id="f-name" name="name" required maxlength="40" autocomplete="name"></div>
-        <div class="field"><label for="f-phone">연락처</label><input id="f-phone" name="phone" required maxlength="20" inputmode="tel" placeholder="010-1234-5678" autocomplete="tel"></div>
-        <div class="field-row">
-          <div class="field"><label for="f-grade">학년</label>
-            <select id="f-grade" name="grade">${GRADES.map((g) => `<option>${g}</option>`).join('')}</select></div>
-          <div class="field"><label for="f-subject">희망 과목 · 과정</label>
-            <select id="f-subject" name="subject"><option value="">선택 안 함</option>
-              ${subjects.map((s) => `<optgroup label="${esc(s.name)}"><option>${esc(s.name)} (과정 미정)</option>${courses.filter((c) => c.subject === s.key).map((c) => `<option>${esc(s.name)} · ${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}
-            </select></div>
-        </div>
-        <div class="field"><label for="f-msg">문의 내용</label><textarea id="f-msg" name="message" rows="4" maxlength="1000" placeholder="현재 성적, 희망 수업 요일 등을 적어주세요."></textarea></div>
-        <label class="agree"><input type="checkbox" name="agree" required> 상담을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다.</label>
-        <button class="btn btn-primary btn-lg btn-block" type="submit">무료 학습 30분 신청하기</button>
-        <p class="form-msg" role="alert" aria-live="polite"></p>
-      </form>
+      <div class="card apply-form mock-note">
+        <b>온라인 신청 기능은 운영하지 않습니다</b>
+        <p>이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다. 개인정보는 수집하지 않습니다.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -443,7 +372,6 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
 
 ${floatCta(site)}
 <div class="toast" role="status" aria-live="polite"></div>
-${leadDialog(leadTiles)}
 <script src="${A}/js/site.js${opts.assetV ? `?v=${opts.assetV}` : ''}" defer></script>
 </body>
 </html>`;
@@ -452,6 +380,7 @@ ${leadDialog(leadTiles)}
 export function renderMaintenance(site, opts = {}) {
   return `${head(site, `${site.name} | 점검 중`, opts.assetBase ?? '/assets')}
 <body class="theme-material maintenance">
+${MOCK}
   <main class="maint card">
     <div class="brand-mark big">${esc(site.heroSymbol)}</div>
     <h1>${esc(site.name)}</h1>
@@ -541,7 +470,8 @@ ${FONT}
 <link rel="stylesheet" href="${A}/css/material.css${opts.assetV ? `?v=${opts.assetV}` : ''}">
 ${/^#[0-9a-f]{6}$/i.test(site.color || '') ? `<style>:root{--primary:${site.color}}</style>` : ''}
 </head>
-<body class="theme-material school-page" data-site="${esc(site.key)}" data-api="${esc(opts.apiBase ?? '')}" data-track="1" data-static="1">
+<body class="theme-material school-page" data-site="${esc(site.key)}">
+${MOCK}
 <div class="scroll-bar" aria-hidden="true"></div>
 <header class="nav">
   <div class="wrap nav-inner">
@@ -651,7 +581,6 @@ ${groups.map(([k, t, xs]) => `    <section class="school-section" data-section="
 }
 
 // 학교 상세 페이지가 함께 쓰는 팝업 (사이트 전체에 파일 하나)
-export const renderLeadDialog = (site) => leadDialog(site.leadSubjects ?? DEFAULT_SITE.data.leadSubjects);
 
 function renderSchoolCurriculum(s) {
   const curriculum = schoolCurriculum(s);
@@ -700,7 +629,7 @@ export function renderSchoolDetail(site, region, city, row, opts = {}) {
     ${renderSchoolCurriculum(s)}
     <section class="detail-section">
       <h2 class="section-title left">${esc(short)} 과목별 공부법</h2>
-      <div class="study-grid" data-school="${esc(s.name)}" data-short="${esc(short)}" data-dialog="${root}assets/lead-dialog.html${opts.assetV ? `?v=${opts.assetV}` : ''}">${guide.map((g) => `<article class="card study-card" data-subject-name="${esc(g.subject)}"><h3>${esc(short)} ${esc(g.subject)} 과외</h3><p>${esc(g.text)}</p><button type="button" class="study-open">${esc(g.subject)} 과외 문의 →</button></article>`).join('')}</div>
+      <div class="study-grid" data-school="${esc(s.name)}" data-short="${esc(short)}">${guide.map((g) => `<article class="card study-card" data-subject-name="${esc(g.subject)}"><h3>${esc(short)} ${esc(g.subject)} 과외</h3><p>${esc(g.text)}</p></article>`).join('')}</div>
     </section>
     <section class="detail-section">
       <h2 class="section-title left">${esc(short)} 내신 대비 순서</h2>

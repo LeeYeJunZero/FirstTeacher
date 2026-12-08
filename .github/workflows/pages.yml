@@ -23,8 +23,6 @@ jobs:
         with:
           node-version: 24
       - name: Build static sites
-        env:
-          STATIC_API_BASE: ${{ vars.STATIC_API_BASE }}
         run: node scripts/build-static.js
       - uses: actions/upload-pages-artifact@v3
         with:

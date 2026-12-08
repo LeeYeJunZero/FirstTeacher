@@ -1,13 +1,11 @@
 // GitHub Pages 용 정적 빌드: dist/{index.html, assets/, math|english|coding/ (→ 통합 페이지로 이동)}
 //   node scripts/build-static.js            → src/defaults.js 콘텐츠 사용
-//   node scripts/build-static.js --from-db  → 로컬 SQLite(어드민에서 수정한 내용) 사용
-// API 주소 우선순위: STATIC_API_BASE 환경변수 → pages.config.json (npm run tunnel 이 자동 갱신)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_SITE, SITE_KEY, SUBJECTS, WINTER_CURRICULUM } from '../src/defaults.js';
-import { renderWinterProgram, renderSite, renderMaintenance, renderRedirect, renderRobots, renderSitemap, renderSchoolsIndex, renderSchoolRegion, renderSchoolCity, renderSchoolDetail, renderLeadDialog, schoolCitiesOf, schoolKindKey, SCHOOL_KINDS, SCHOOL_REGIONS } from '../src/render.js';
+import { renderWinterProgram, renderSite, renderMaintenance, renderRedirect, renderRobots, renderSitemap, renderSchoolsIndex, renderSchoolRegion, renderSchoolCity, renderSchoolDetail, schoolCitiesOf, schoolKindKey, SCHOOL_KINDS, SCHOOL_REGIONS } from '../src/render.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // STATIC_OUT: 출력 폴더 변경, STATIC_SCHOOL_REGIONS: 학교 상세 페이지를 만들 시·도 slug 제한 (쉼표 구분, 개발용)
@@ -15,15 +13,11 @@ const out = process.env.STATIC_OUT || path.join(root, 'dist');
 const detailRegions = (process.env.STATIC_SCHOOL_REGIONS || '').split(',').filter(Boolean);
 let fileCfg = {};
 try { fileCfg = JSON.parse(fs.readFileSync(path.join(root, 'pages.config.json'), 'utf8')); } catch { /* 없음 */ }
-// (Actions 에서 미설정 변수는 빈 문자열이므로 || 사용)
-const apiBase = (process.env.STATIC_API_BASE || fileCfg.apiBase || '').replace(/\/$/, '');
 
-// 콘텐츠 우선순위: --from-db (로컬 DB) → site-content.json (텔레그램 /publish 가 커밋) → src/defaults.js
+// 콘텐츠 우선순위: site-content.json → src/defaults.js
 let site;
 const contentFile = path.join(root, 'site-content.json');
-if (process.argv.includes('--from-db')) {
-  site = (await import('../src/db.js')).getSite();
-} else if (fs.existsSync(contentFile)) {
+if (fs.existsSync(contentFile)) {
   site = { key: SITE_KEY, theme: DEFAULT_SITE.theme, status: DEFAULT_SITE.status, ...JSON.parse(fs.readFileSync(contentFile, 'utf8')) };
 } else {
   site = { key: SITE_KEY, theme: DEFAULT_SITE.theme, status: DEFAULT_SITE.status, ...DEFAULT_SITE.data };
@@ -54,8 +48,7 @@ const schoolRegions = SCHOOL_REGIONS.map((r) => {
 
 // 배포마다 CSS·JS 주소가 달라지게 해서, 브라우저에 남은 옛 파일이 새 페이지에 적용되지 않게 함
 const assetV = crypto.createHash('sha1').update(['css/base.css', 'css/material.css', 'js/site.js'].map((f) => fs.readFileSync(path.join(root, 'public/assets', f))).join('')).digest('hex').slice(0, 8);
-const opts = { assetV, assetBase: 'assets', apiBase, track: true, static: true, canonical, verify: fileCfg.verification || {}, schoolRegions };
-fs.writeFileSync(path.join(out, 'assets', 'lead-dialog.html'), renderLeadDialog(site));
+const opts = { assetV, assetBase: 'assets', canonical, verify: fileCfg.verification || {}, schoolRegions };
 fs.mkdirSync(path.join(out, 'schools'), { recursive: true });
 fs.writeFileSync(path.join(out, 'schools', 'index.html'), renderSchoolsIndex(site, schoolRegions, schools.length, opts));
 // 학교 이름 검색용 목록 (입력 시에만 내려받음): c = [시·도 slug, 표시 지역, 폴더], s = [학교명, 학교급 번호, c 번호, 학교코드]
@@ -98,7 +91,7 @@ for (const s of SUBJECTS) {
   fs.mkdirSync(path.join(out, s), { recursive: true });
   fs.writeFileSync(path.join(out, s, 'index.html'), renderRedirect(`../#subject-${s}`));
 }
-fs.writeFileSync(path.join(out, '404.html'), '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>페이지를 찾을 수 없습니다</title></head><body style="font-family:sans-serif;padding:40px"><h1>404</h1><p>페이지를 찾을 수 없습니다. <a href="/">홈으로 가기</a></p></body></html>');
+fs.writeFileSync(path.join(out, '404.html'), '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>페이지를 찾을 수 없습니다</title></head><body style="font-family:sans-serif;padding:40px"><p style="background:#1f2937;color:#fff;padding:8px 16px">이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.</p><h1>404</h1><p>페이지를 찾을 수 없습니다. <a href="/">홈으로 가기</a></p></body></html>');
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 // 커스텀 도메인 (GitHub Pages Settings → Custom domain 과 같은 값)
 if (domain) fs.writeFileSync(path.join(out, 'CNAME'), `${domain}\n`);
@@ -109,4 +102,4 @@ if (canonical) fs.writeFileSync(path.join(out, 'sitemap.xml'), renderSitemap(can
 for (const [name, body] of Object.entries(fileCfg.verificationFiles || {})) {
   if (/^[\w.-]+\.(html|txt|xml)$/.test(name)) fs.writeFileSync(path.join(out, name), body);
 }
-console.log(`built ${site.name} → dist/  (접속 기록 API: ${apiBase || '없음'})`);
+console.log(`built ${site.name} → dist/`);
