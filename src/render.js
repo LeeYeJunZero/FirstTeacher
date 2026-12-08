@@ -121,7 +121,7 @@ function floatCta(site) {
 }
 
 // 목업 안내 (모든 페이지 상단)
-const MOCK = '<div class="mock-banner" role="note">이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.</div>';
+const MOCK = '<div class="mock-banner" role="note"><span class="mock-badge">PORTFOLIO</span><span>해당 사이트는 운영하지 않습니다. 해당 사이트는 목업 및 개인 포트폴리오 입니다. 상담 진행은 하지 않으며 수집되는 개인정보는 없습니다.</span></div>';
 
 // opts.assetBase: 정적 파일 경로 (서버: /assets, GitHub Pages: assets)
 export function renderSite(site, opts = {}) {
@@ -340,7 +340,6 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
     <div class="wrap apply">
       <div class="apply-info">
         <h2 class="section-title left">무료 학습 30분 신청</h2>
-        <p>상담은 전화 또는 카카오톡으로 문의해 주세요.</p>
         <ul class="contact-list">
           ${site.phone ? `<li><b>전화</b><a href="tel:${tel(site.phone)}">${esc(site.phone)}</a></li>` : ''}
           ${site.email ? `<li><b>이메일</b><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></li>` : ''}
@@ -351,7 +350,7 @@ ${site.notice ? `<div class="notice" role="status"><div class="wrap">${esc(site.
       </div>
       <div class="card apply-form mock-note">
         <b>온라인 신청 기능은 운영하지 않습니다</b>
-        <p>이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다. 개인정보는 수집하지 않습니다.</p>
+        <p>해당 사이트는 운영하지 않습니다. 해당 사이트는 목업 및 개인 포트폴리오 입니다. 상담 진행은 하지 않으며 수집되는 개인정보는 없습니다.</p>
       </div>
     </div>
   </section>

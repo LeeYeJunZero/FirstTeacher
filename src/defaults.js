@@ -17,7 +17,7 @@ export const DEFAULT_SITE = {
     heroSub: '예비 초6부터 예비 고3까지, 겨울방학 동안 선행·개념 총정리·수능 대비를 1:1로 진행합니다. 무료 학습 30분으로 아이가 어디서 막혀 있는지 먼저 확인해 보세요.',
     notice: '❄ 겨울방학 특강 · 윈터스쿨 신청 접수 중 — 무료 학습 30분 먼저 받아 보세요',
     color: '#1f5fa8', // 겨울 테마 (평소 #6750a4)
-    phone: '010-2224-2123',
+    phone: '',
     kakao: '',
     email: 'contact@firstteacher.co.kr',
     area: '서울·수도권 방문 / 전국 온라인 화상',

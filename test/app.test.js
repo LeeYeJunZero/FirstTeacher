@@ -101,8 +101,8 @@ test('R-19 목업: 모든 페이지에 목업 안내, 상담 폼·개인정보 �
   walk(path.join(root, 'dist'));
   for (const f of files) {
     const s = fs.readFileSync(f, 'utf8');
-    assert.ok(!/<form|<input(?! type="(search|radio)")|<textarea|leadDialog|\/api\/|workers\.dev|telegram|localStorage/i.test(s), f);
-    if (f.endsWith('.html') && !/http-equiv="refresh"/.test(s)) assert.ok(s.includes('이 사이트는 목업 사이트 입니다. 모든 기능은 예시이며 실제로 작동하지 않습니다.'), f);
+    assert.ok(!/<form|<input(?! type="(search|radio)")|<textarea|leadDialog|\/api\/|workers\.dev|telegram|localStorage|tel:|sms:|010-?[0-9]{4}-?[0-9]{4}/i.test(s), f);
+    if (f.endsWith('.html') && !/http-equiv="refresh"/.test(s)) assert.ok(s.includes('해당 사이트는 운영하지 않습니다. 해당 사이트는 목업 및 개인 포트폴리오 입니다. 상담 진행은 하지 않으며 수집되는 개인정보는 없습니다.'), f);
   }
   assert.ok(!fs.existsSync(path.join(root, 'dist', 'assets', 'lead-dialog.html')));
 });
